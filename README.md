@@ -37,7 +37,7 @@ My first attempt was a `.devcontainer` folder copied into each repo. It worked, 
 
 - **The image** is built once and contains the tools. Creating a container from it takes a fraction of a second, so containers are treated as disposable.
 - **The `claude-config` volume** holds everything worth keeping: login, settings, conversations and memory. It is the only persistent writable location.
-- **Each container** mounts only the repos you pass, at `/workspaces/<folder name>`, and is removed when Claude exits.
+- **Each container** mounts only the repos you pass, at `/workspaces/<folder name>`, and is removed when the agent exits.
 
 ### Sessions stay per project automatically
 
@@ -59,9 +59,7 @@ Every container runs with:
 | `--init`                           | Proper signal handling and cleanup of child processes                           |
 | `--mount …,readonly`               | Repos are read-only unless you pass `--rw`                                      |
 
-### What it does *not* protect against
-
-Be clear about the limits:
+### What it doesn't protect against
 
 - **Network access is unrestricted.** Anything the agent can read could be sent over the network. A read-only mount prevents changes, not leaks. Mount fresh clones rather than working copies that
   contain `.env` files or other secrets.
@@ -85,7 +83,7 @@ cd agent-sandbox
 docker build -t abox:dev .
 ```
 
-**2. Create the config volume.**
+**2. Create the config volume. (in case of claude)**
 
 ```bash
 docker volume create claude-config
@@ -105,7 +103,7 @@ Make sure `~/.local/bin` is on your `PATH`. The symlink means a `git pull` updat
 ## Usage
 
 ```
-abox [--rw] [--new] <repo> [<repo>...]   start Claude with these repos mounted
+abox [--rw] [--new] <repo> [<repo>...]   start the agent with these repos mounted
 abox ls                                  list running abox containers
 abox sh <name>                           open a shell in a running container
 ```
@@ -154,8 +152,8 @@ The dated tag keeps the previous version available. If an update misbehaves, run
 - **Egress allowlist:** allow only the hosts the agent actually needs.
 - **Dashboard:** a small web UI showing those requests live.
 - Per-repo read-only and writable mounts in one call.
-- Other agents: support command line agents besides Claude Code by adding a small command set per tool. On first launch, the script asks which agent you want to use.
-- Contexts: start a session with a predefined brief, for example agent-sandbox --context=git-log-check ./repo, which gives the agent a task-specific system prompt (such as preparing a repo for a
+- **Other agents:** support command line agents besides Claude Code by adding a small command set per tool. On first launch, the script asks which agent you want to use.
+- **Contexts:** start a session with a predefined brief, for example agent-sandbox --context=git-log-check ./repo, which gives the agent a task-specific system prompt (such as preparing a repo for a
   public release) and mounts it read-only outside the repo.
 
 ## License

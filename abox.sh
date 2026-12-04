@@ -8,7 +8,7 @@ CONFIG_VOLUME="${ABOX_VOLUME:-claude-config}"
 usage() {
   cat <<'USAGE'
 Usage:
-  abox [--rw] [--new] <repo> [<repo>...]   start Claude with these repos mounted
+  abox [--rw] [--new] <repo> [<repo>...]   start the agent with these repos mounted
   abox ls                                  list running abox containers
   abox sh <name>                           open a shell in a running container
 
