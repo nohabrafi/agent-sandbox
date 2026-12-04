@@ -24,7 +24,7 @@ My first attempt was a `.devcontainer` folder copied into each repo. It worked, 
 ## How it works
 
 ```
- image  claude-box:dev        built once: Debian, git, ripgrep, Claude Code
+ image  abox:dev        built once: Debian, git, ripgrep, Claude Code
    │
    ├── container abox-portfolio      ← disposable (--rm), one per session
    │      /workspaces/portfolio      ← your repo, bind-mounted read-only
@@ -80,9 +80,9 @@ Be clear about the limits:
 **1. Build the image.**
 
 ```bash
-git clone https://github.com/<you>/claude-code-box.git
-cd claude-code-box
-docker build -t claude-box:dev .
+git clone https://github.com/nohabrafi/agent-sandbox.git
+cd agent-sandbox
+docker build -t abox:dev .
 ```
 
 **2. Create the config volume.**
@@ -120,20 +120,20 @@ abox sh <name>                           open a shell in a running container
 
 ## Configuration
 
-| Variable      | Default          | Purpose                |
-|---------------|------------------|------------------------|
-| `ABOX_IMAGE`  | `claude-box:dev` | Image to run           |
-| `ABOX_VOLUME` | `claude-config`  | Config volume to mount |
+| Variable      | Default         | Purpose                |
+|---------------|-----------------|------------------------|
+| `ABOX_IMAGE`  | `abox:dev`      | Image to run           |
+| `ABOX_VOLUME` | `claude-config` | Config volume to mount |
 
 ## Updating Claude Code
 
 Auto-updates are disabled in the image (`DISABLE_AUTOUPDATER=1`), because updates inside a disposable container would be lost. Rebuild instead:
 
 ```bash
-docker build --no-cache -t claude-box:$(date +%F) -t claude-box:dev .
+docker build --no-cache -t abox:$(date +%F) -t abox:dev .
 ```
 
-The dated tag keeps the previous version available. If an update misbehaves, run `ABOX_IMAGE=claude-box:<older date> abox …`.
+The dated tag keeps the previous version available. If an update misbehaves, run `ABOX_IMAGE=abox:<older date> abox …`.
 
 ## Design notes
 
