@@ -8,13 +8,14 @@ CONFIG_VOLUME="${ABOX_VOLUME:-claude-config}"
 usage() {
   cat <<'USAGE'
 Usage:
-  abox [--rw] [--new] <repo> [<repo>...]   start the agent with these repos mounted
+  abox [--rw] [--new] [--no-git] <repo> [<repo>...]   start the agent with these repos mounted
   abox ls                                  list running abox containers
   abox sh <name>                           open a shell in a running container
 
 Options:
-  --rw    mount the repos writable (default: read-only)
-  --new   start a new session (default: choose one to resume)
+  --rw     mount the repos writable (default: read-only)
+  --new    start a new session (default: choose one to resume)
+  --no-git start a session in a directory that doesn't contain .git
 
 The first repo is the working directory; its sessions and memory are used.
 USAGE
@@ -35,11 +36,13 @@ esac
 readonly_opt=",readonly"
 claude_cmd=(claude --resume)
 repos=()
+with_git=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --rw)  readonly_opt=""; shift ;;
     --new) claude_cmd=(claude); shift ;;
+    --no-git) with_git=0; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)    die "unknown option: $1" ;;
     *)     repos+=("$1"); shift ;;
@@ -53,7 +56,7 @@ mounts=()
 names=()
 for repo in "${repos[@]}"; do
   [[ -d "$repo" ]] || die "not a directory: $repo"
-  # [[ -e "$repo/.git" ]] || die "not a git repository: $repo"
+  [[  $with_git -eq 0 || -e "$repo/.git" ]] || die "not a git repository: $repo"
   path="$(realpath "$repo")"
   name="$(basename "$path")"
   for seen in "${names[@]}"; do
